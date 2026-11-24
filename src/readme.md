@@ -10,13 +10,13 @@ Example:
 
 ## 1. File Architecture Overview
 ```
-scss                                    # Sass file used to generate CSS
+scss                                    # Sass files used to generate CSS
 src
 ├── css/
-│   └── main.css                        # Layout styles, vertical Y-axis labels, overlay buttons, WCAG focus states
-├── images/                             # Images used througought site matching pages/category organization
+│   └── main.css                        # Layout styles, textbook colors, graph labels, overlay buttons, WCAG focus states
+├── images/[category]                   # Images used througought site matching pages/category organization
 ├── js_common/
-│   ├── templates.js                    # Dynamic HTML generator for mechanism sections and unified plot cards
+│   ├── templates.js                    # Dynamic HTML generator for mechanism sections and plot cards
 │   ├── Linkage.js                      # Base class for animations, canvas layers, zoom, and plot orchestration
 │   ├── Plot.js                         # Responsive inline SVG line-plot renderer with auto-scaling Y-axes
 │   ├── Select_Animation.js             # Tab/pill navigation controller between mechanism sections
@@ -29,18 +29,21 @@ src
 ```     
 
 ## 2. Template Structure & Calls (`templates.js`)
-Instead of duplicating hundreds of lines of boilerplate HTML per mechanism, pages provide a mount point to render animations in one of three ways:
+Instead of duplicating hundreds of lines of boilerplate HTML per mechanism, pages provide a mount point to render animations in in three different styles:
 | Style | HTML Mount | JS Function |
 | :--- | :--- | :--- |
 | Set of tabs | `<div id="mechanisms-mount"></div>` | `renderMechanismSection(config)`|
-| Standalone | `<div id="[name-mount]" class="mb-3"></div>` | `document.getElementById("name-mount").innerHTML = renderCanvasGrid([parameters])` |
+| Standalone | 
 
+`<div id="[name-mount]" class="mb-3"></div>` | `document.getElementById("name-mount").innerHTML = renderCanvasGrid([parameters])` |
 
 ### HTML Page Shell Requirements
 Every HTML page must include:
-1. `templates.js`, `Linkage.js`, `Plot.js`, `Select_Animation.js`, and the page's mechanism class scripts in `<head>`.
-2. Navigation pills (`<button class="nav-link itemLinks" data-pos="0" id="pill-...">`) corresponding to each mechanism index.
-3. A mount container `<div id="mechanisms-mount"></div>` inside `<main>`.
+1. `load_components.js` in `<head>` to load the navigation bar and footer elements
+If the page includes animaitons, it must also inlcude:
+2. `templates.js`, `Linkage.js`, `Plot.js`, `Select_Animation.js`, and the page's mechanism class scripts in `<head>`.
+3. A mount container `<div id="[item]-mount"></div>` inside `<main>`.
+
 
 ### `renderMechanismSection(config)`
 Generates a complete `<section>` containing the 5-layer canvas stack, playback controls, figure caption, and (optionally) the unified 3-row kinematic plot card.
