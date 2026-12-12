@@ -2,7 +2,7 @@
 
 This project implements a zero-dependency, responsive, and WCAG 2.1 AA compliant template system for interactive mechanical linkage animations and kinematic plots (displacement, velocity, and acceleration). It is built with Vanilla JavaScript, HTML5 Canvas, inline SVG, and Bootstrap 5, it is designed to run directly on static hosts (GitHub Pages, Cloudflare Pages) with no build tools required. CSS files are compiled using Sass to overlay custom color profiles that match textbook themes and to extend responsive behavior to some Bootstrap elements. 
 
-Pages are contstructed by JS and HTML templates so a local server is required for local development. Local development recommendation is to use python as a lightweight server; change path to /src start the server. 
+Pages are contstructed using JS and HTML templates so a local server is required for local development. Local development recommendation is to use python as a lightweight server; change path to /src start the server. 
 Example: 
 ```
 ..\mechdes\src> python -m http.server 8000
@@ -15,7 +15,11 @@ src
 ├── css/
 │   └── main.css                        # Layout styles, textbook colors, graph labels, overlay buttons, WCAG focus states
 ├── images/[category]                   # Images used througought site matching pages/category organization
+├── includes/
+│   ├── header.html                     # HTML navbar to be displayed on each page
+│   ├── footer.html                     # HTML footer to be displayed on each page
 ├── js_common/
+│   ├── load_components.js              # Loads navbar and footer sections into the html pages
 │   ├── templates.js                    # Dynamic HTML generator for mechanism sections and plot cards
 │   ├── Linkage.js                      # Base class for animations, canvas layers, zoom, and plot orchestration
 │   ├── Plot.js                         # Responsive inline SVG line-plot renderer with auto-scaling Y-axes
@@ -32,8 +36,8 @@ src
 Instead of duplicating hundreds of lines of boilerplate HTML per mechanism, pages provide a mount point to render animations in in three different styles:
 | Style | HTML Mount | JS Function |
 | :--- | :--- | :--- |
-| Set of tabs | `<div id="mechanisms-mount"></div>` | `renderMechanismSection(config)`|
-| Standalone | 
+| Pilled Nav Continer | `<div id="mechanisms-mount"></div>` | `renderMechanismSection(config)`|
+| Standalone Animation| 
 
 `<div id="[name-mount]" class="mb-3"></div>` | `document.getElementById("name-mount").innerHTML = renderCanvasGrid([parameters])` |
 
@@ -44,7 +48,6 @@ If the page includes animaitons, it must also inlcude:
 2. `templates.js`, `Linkage.js`, `Plot.js`, `Select_Animation.js`, and the page's mechanism class scripts in `<head>`.
 3. A mount container `<div id="[item]-mount"></div>` inside `<main>`.
 
-
 ### `renderMechanismSection(config)`
 Generates a complete `<section>` containing the 5-layer canvas stack, playback controls, figure caption, and (optionally) the unified 3-row kinematic plot card.
 
@@ -53,10 +56,12 @@ Generates a complete `<section>` containing the 5-layer canvas stack, playback c
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | **Yes** | Two-digit unique identifier (`"01"`, `"02"`, etc.) matching `buttonCanvas(id, ...)`. |
 | `title` | `string` | **Yes** | Display title shown in the figure caption and ARIA labels. |
+| `tabTitle` | `string` | No | Title to display on animation selection nav bar pill, if not provided defaults to `title`
 | `description` | `string` | **Yes** | Explanatory text rendered in `<figcaption>`. |
+| `ariaDiagram` | `string` | No | Defaults to "Animation of `title`"
 | `showPlots` | `boolean` | No | Defaults to `true`. Set to `false` for full-width animations without kinematic plots (e.g., Geared Fivebar). |
 | `pins` | `string[]` | No | Array of selectable pin letters for the point dropdown (e.g., `["B", "C"]` or `["B", "P"]`). |
-| `isActive` | `boolean` | No | Set to `true` on the default visible tab (`"01"`); all other tabs start with `d-none`. |
+| `isActive` | `boolean` | No | Set to `true` on the default visible tab (`"01"`) |
 | `tabId` | `string` | No | ID of the controlling nav pill button (`"pill-..."`) for `aria-labelledby` tabpanel association. |
 
 #### Example Template Render Call
@@ -68,19 +73,19 @@ function renderPageTemplates() {
   var sectionConfigs = [
     {
       id: "01",
-      title: "Slider Crank (Aligned)",
-      description: "Most slider-cranks have the cylinder horizontally aligned with the ground pin.",
+      title: "Threebar Linkage",
+      tabTitle: "Threebar",
+      description: "This linkage consists of a crank, coupler and ground.",
+      ariaDiagram: "Animation of threebar mechanism in motion",
       showPlots: true,
-      pins: ["B", "C"],
+      pins: ["B", "P"],
       isActive: true,
-      tabId: "pill-slider-aligned-tab"
     },
     {
       id: "02",
       title: "Geared Fivebar",
       description: "This linkage consists of two gears, two couplers and ground.",
       showPlots: false,
-      tabId: "pill-fivebar-tab"
     }
   ];
 
